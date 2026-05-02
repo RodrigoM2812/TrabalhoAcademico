@@ -27,6 +27,8 @@ namespace Academico.Models
 
         [DisplayName("Município")]
         public string? Municipio { get; set; }
+        [DisplayName("Bairro")]
+        public string? Bairro { get; set; }
 
         [DisplayName("UF")]
         public string? UF { get; set; }

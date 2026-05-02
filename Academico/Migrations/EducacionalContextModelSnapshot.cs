@@ -29,6 +29,9 @@ namespace Academico.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("AlunoID"));
 
+                    b.Property<string>("Bairro")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("Cep")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

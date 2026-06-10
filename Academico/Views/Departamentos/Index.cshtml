@@ -1,0 +1,38 @@
+﻿@model IEnumerable<Academico.Models.Departamento>
+@{
+    ViewData["Title"] = "Departamentos";
+}
+
+<p><a asp-action="Create">Cadastrar Novo</a></p>
+
+<div class="card-block">
+    <div class="card-reader text-white bg-primary text-center h1">
+        Listagem de Departamentos
+    </div>
+</div>
+
+<div class="card-body">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>@Html.DisplayNameFor(m => m.Nome)</th>
+                <th>Instituição</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@Html.DisplayFor(m => item.Nome)</td>
+                    <td>@item.Instituicao?.Nome</td>
+                    <td>
+                        <a asp-action="Edit" asp-route-id="@item.Id">Editar</a> |
+                        <a asp-action="Details" asp-route-id="@item.Id">Detalhes</a> |
+                        <a asp-action="Delete" asp-route-id="@item.Id">Excluir</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,6 +1,7 @@
 ﻿using Academico.Models;
 using Academico.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
 namespace Academico.Controllers
 {
@@ -22,12 +23,19 @@ namespace Academico.Controllers
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Create(Aluno aluno)
         {
-            if (!ModelState.IsValid)
+            try
             {
-                return View(aluno);
+                if (ModelState.IsValid)
+                {
+                    await _alunoRepository.Create(aluno);
+                    return RedirectToAction(nameof(Index));
+                }
             }
-            await _alunoRepository.Create(aluno);
-            return RedirectToAction(nameof(Index));
+            catch (Exception ex)
+            {
+                ModelState.AddModelError("", "Não foi possível inserir os dados.");
+            }
+            return View(aluno);
         }
 
         public async Task<IActionResult> Index()
@@ -36,9 +44,13 @@ namespace Academico.Controllers
             return View(alunos);
         }
 
-        public async Task<IActionResult> Edit(int id)
+        public async Task<IActionResult> Edit(int? id)
         {
-            var aluno = await _alunoRepository.GetById(id);
+            if (id == null)
+            {
+                return NotFound();
+            }
+            var aluno = await _alunoRepository.GetById(id.Value);
             if (aluno == null)
             {
                 return NotFound();
@@ -48,23 +60,41 @@ namespace Academico.Controllers
 
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, Aluno aluno)
+        public async Task<IActionResult> Edit(int id, [Bind("AlunoID", "Nome", "Email", "Telefone", "Endereco", "Complemento", "Bairro", "Municipio", "Uf", "Cep")] Aluno aluno)
         {
             if (id != aluno.AlunoID)
             {
-                return BadRequest();
+                return NotFound();
             }
-            if (!ModelState.IsValid)
+            if (ModelState.IsValid)
             {
-                return View(aluno);
+                try
+                {
+                    await _alunoRepository.Edit(aluno);
+                }
+                catch (DbUpdateConcurrencyException)
+                {
+                    if (!AlunoExists(aluno.AlunoID))
+                    {
+                        return NotFound();
+                    }
+                    else
+                    {
+                        throw;
+                    }
+                }
+                return RedirectToAction(nameof(Index));
             }
-            await _alunoRepository.Edit(aluno);
-            return RedirectToAction(nameof(Index));
+            return View(aluno);
         }
 
-        public async Task<IActionResult> Details(int id)
+        public async Task<IActionResult> Details(int? id)
         {
-            var aluno = await _alunoRepository.GetById(id);
+            if (id == null)
+            {
+                return NotFound();
+            }
+            var aluno = await _alunoRepository.GetById(id.Value);
             if (aluno == null)
             {
                 return NotFound();
@@ -72,9 +102,13 @@ namespace Academico.Controllers
             return View(aluno);
         }
 
-        public async Task<IActionResult> Delete(int id)
+        public async Task<IActionResult> Delete(int? id)
         {
-            var aluno = await _alunoRepository.GetById(id);
+            if (id == null)
+            {
+                return NotFound();
+            }
+            var aluno = await _alunoRepository.GetById(id.Value);
             if (aluno == null)
             {
                 return NotFound();
@@ -88,6 +122,11 @@ namespace Academico.Controllers
         {
             await _alunoRepository.Delete(id);
             return RedirectToAction(nameof(Index));
+        }
+
+        private bool AlunoExists(int id)
+        {
+            return _alunoRepository.GetById(id).Result != null;
         }
     }
 }

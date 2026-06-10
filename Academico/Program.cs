@@ -4,17 +4,16 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
 builder.Services.AddControllersWithViews();
 
 builder.Services.AddSingleton<IAlunoRepository, InMemoryAlunoRepository>();
+builder.Services.AddScoped<IInstituicaoRepository, EFInstituicaoRepository>();
 
 var connectionString = builder.Configuration.GetConnectionString("EducacionalConnectionString");
 builder.Services.AddDbContext<EducacionalContext>(options => options.UseSqlServer(connectionString));
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
     app.UseExceptionHandler("/Home/Error");
@@ -31,21 +30,16 @@ app.MapControllerRoute(
 
 using (var scope = app.Services.CreateScope())
 {
-    var context = scope.ServiceProvider.GetRequiredService<EducacionalContext>();
-    if (!context.Alunos.Any())
+    var services = scope.ServiceProvider;
+    try
     {
-        context.Alunos.Add(new Academico.Models.Aluno
-        {
-            Nome = "Aluno Teste",
-            Email = "aluno@mail.com",
-            Telefone = "(99)99999-9999",
-            Endereco = "Rua X, numero 1000",
-            Complemento = "apto 1001",
-            Municipio = "Cidade do Aluno",
-            UF = "RJ",
-            Cep = "27100-000"
-        });
-        context.SaveChanges();
+        var context = services.GetRequiredService<EducacionalContext>();
+        AcademicoDbInitializer.Initialize(context);
+    }
+    catch (Exception ex)
+    {
+        var logger = services.GetRequiredService<ILogger<Program>>();
+        logger.LogError(ex, "Erro ao popular o banco de dados.");
     }
 }
 

@@ -24,6 +24,9 @@
     <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Complemento)</dt>
     <dd class="col-sm-10">@Html.DisplayFor(model => model.Complemento)</dd>
 
+    <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Bairro)</dt>
+    <dd class="col-sm-10">@Html.DisplayFor(model => model.Bairro)</dd>
+
     <dt class="col-sm-2">@Html.DisplayNameFor(model => model.Municipio)</dt>
     <dd class="col-sm-10">@Html.DisplayFor(model => model.Municipio)</dd>
 
@@ -34,5 +37,7 @@
     <dd class="col-sm-10">@Html.DisplayFor(model => model.Cep)</dd>
 </dl>
 
-<a asp-action="Edit" asp-route-id="@Model.AlunoID">Editar</a> |
-<a asp-action="Index">Retornar a lista de alunos</a>
+<div class="mt-3 mb-5">
+    <a asp-action="Edit" asp-route-id="@Model.AlunoID" class="btn btn-primary">Editar</a>
+    <a asp-action="Index" class="btn btn-secondary ms-2">Retornar a lista de alunos</a>
+</div>
